@@ -1,7 +1,7 @@
-FROM alpine:3.18
+FROM alpine:3.24
 
 # Installation des dépendances
-RUN apk add --no-cache \
+RUN apk upgrade --no-cache && apk add --no-cache \
     bash \
     curl \
     sqlite \
@@ -10,12 +10,16 @@ RUN apk add --no-cache \
     tzdata \
     && rm -rf /var/cache/apk/*
 
-# Installer InfluxDB CLI pour les backups
-RUN wget https://dl.influxdata.com/influxdb/releases/influxdb2-client-2.7.3-linux-amd64.tar.gz && \
-    tar xvzf influxdb2-client-2.7.3-linux-amd64.tar.gz && \
-    mv influx /usr/local/bin/ && \
+# Installer InfluxDB CLI pour les backups (archive vérifiée : sa somme de contrôle est épinglée)
+ARG INFLUX_CLI_VERSION=2.9.1
+ARG INFLUX_CLI_SHA256=8501ea75d1d48e9c2574d5bf8d24efa4238f23dd1b6dce65ba60be850f2f4b63
+RUN archive="influxdb2-client-${INFLUX_CLI_VERSION}-linux-amd64.tar.gz" && \
+    wget -q -O /tmp/influx.tar.gz "https://dl.influxdata.com/influxdb/releases/${archive}" && \
+    echo "${INFLUX_CLI_SHA256}  /tmp/influx.tar.gz" | sha256sum -c - && \
+    tar -xzf /tmp/influx.tar.gz -C /tmp && \
+    find /tmp -name influx -type f -exec mv {} /usr/local/bin/influx \; && \
     chmod +x /usr/local/bin/influx && \
-    rm influxdb2-client-2.7.3-linux-amd64.tar.gz
+    rm -rf /tmp/*
 
 # Configurer le timezone
 ENV TZ=Europe/Paris

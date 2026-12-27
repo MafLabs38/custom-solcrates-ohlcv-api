@@ -1,0 +1,5 @@
+# The InfluxDB client is InfluxData's own binary, at its latest release: what it was compiled with is theirs to update.
+# It only talks to our InfluxDB, once a day, inside the cluster. Update INFLUX_CLI_VERSION in backup/Dockerfile when a release comes.
+ignore:
+  - package:
+      location: /usr/local/bin/influx

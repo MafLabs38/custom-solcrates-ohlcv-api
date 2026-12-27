@@ -7,6 +7,13 @@ const logger = require('../config/logger');
 
 const router = express.Router();
 
+// Express 5 parses the query string again at each read of req.query, so the conversions of the validators (toInt, toFloat)
+// are lost and "30" is compared as text. A plain property keeps them.
+router.use((req, res, next) => {
+    Object.defineProperty(req, 'query', { value: { ...req.query }, writable: true, configurable: true, enumerable: true });
+    next();
+});
+
 // Route racine pour documenter les endpoints
 router.get('/', (req, res) => {
     res.json({
