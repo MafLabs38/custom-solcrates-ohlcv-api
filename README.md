@@ -104,7 +104,7 @@ Ces variables sont utilisées à la fois pour :
 
 ## Images et déploiement
 
-Chaque fusion dans `develop` publie deux images, après les tests, un démarrage réel et une recherche de failles :
+`develop` rassemble le travail. Une fusion de `develop` dans `master` est la livraison : elle crée la version `v0.1.<n>` et publie deux images, après les tests, un démarrage réel et une recherche de failles :
 
 - `ghcr.io/maflabs38/ohlcv-api` (ce `Dockerfile`)
 - `ghcr.io/maflabs38/ohlcv-backup` (`backup/Dockerfile`)
