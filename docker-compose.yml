@@ -28,6 +28,7 @@ services:
   ohlcv-api:
     build: .
     container_name: ohlcv-api
+    command: ["node", "--inspect=0.0.0.0:9229", "src/index.js"]
     ports:
       - "${PORT}:${PORT}"
       - "9229:9229"  # Port de débogage Node.js

@@ -102,6 +102,16 @@ Ces variables sont utilisées à la fois pour :
      * Attendu : 12 points (60s/5s)
      * Si 10 points disponibles : qualité = 0.83
 
+## Images et déploiement
+
+Chaque fusion dans `develop` publie deux images, après les tests, un démarrage réel et une recherche de failles :
+
+- `ghcr.io/maflabs38/ohlcv-api` (ce `Dockerfile`)
+- `ghcr.io/maflabs38/ohlcv-backup` (`backup/Dockerfile`)
+
+Elles portent la version `0.1.<numéro d'exécution>`, `sha-<commit>` et `latest`. Le `Dockerfile` est celui de la production, sans débogueur ;
+en développement, `docker-compose.yml` ouvre le débogueur sur le port 9229.
+
 ## Calcul du RSI (Relative Strength Index)
 
 ### Méthode de Wilder

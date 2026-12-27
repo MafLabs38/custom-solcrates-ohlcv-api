@@ -1,29 +1,22 @@
-FROM node:24-alpine
-
-# Installation des dépendances système nécessaires pour better-sqlite3
-RUN apk add --no-cache \
-    python3 \
-    py3-setuptools \
-    make \
-    g++ \
-    wget \
-    curl \
-    vim
-
-# Création du répertoire de l'application
+# The image that runs in production, published by .github/workflows/ci.yml on every merge into develop.
+# For the debugger in development, docker-compose.yml starts the same image with --inspect.
+FROM node:24-alpine AS build
 WORKDIR /app
-
-# Copie des fichiers de dépendances
+# better-sqlite3 is compiled when no prebuilt binary matches.
+RUN apk add --no-cache python3 py3-setuptools make g++
 COPY package*.json ./
+RUN npm ci --omit=dev
+COPY src ./src
+COPY scripts ./scripts
 
-# Installation des dépendances
-RUN npm ci
-
-# Copie du reste des fichiers
-COPY . .
-
-# Expose l'API
+FROM node:24-alpine
+WORKDIR /app
+# npm is of no use at run time, and it brings its own vulnerable packages.
+RUN apk upgrade --no-cache && apk add --no-cache dumb-init wget \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
+    && mkdir -p /app/data /app/logs && chown node:node /app/data /app/logs
+COPY --from=build /app /app
+USER node
 EXPOSE 3002
-
-# Démarrage de l'application avec débogage activé
-CMD ["node", "--inspect=0.0.0.0:9229", "src/index.js"]
+ENTRYPOINT ["dumb-init", "--"]
+CMD ["node", "src/index.js"]
