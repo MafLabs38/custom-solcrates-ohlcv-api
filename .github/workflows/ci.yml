@@ -1,11 +1,11 @@
-# A pull request is tested, and both images are built, started and scanned. A merge into develop publishes those very images:
+# A pull request is tested, and both images are built, started and scanned. develop gathers the work; a merge of develop into master is the release and publishes those very images:
 # ghcr.io/maflabs38/ohlcv-api and ohlcv-backup, as 0.1.<run> (versions only go up), sha-<commit> and latest.
 # Nothing here reaches a server: the deployment repository picks the new version up from the registry.
 name: CI
 
 on:
   push:
-    branches: [develop]
+    branches: [master, develop]
   pull_request:
 
 permissions:
@@ -64,24 +64,24 @@ jobs:
           severity-cutoff: high
           only-fixed: true
           output-format: table
-      - if: github.event_name == 'push'
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         env:
           NAME: ${{ matrix.name }}
         run: docker save "$NAME:checked" -o image.tar
-      - if: github.event_name == 'push'
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.name }}
           path: image.tar
           retention-days: 1
 
-  # The only job that can write to the registry: on develop only, once the tests and both images have passed.
+  # The only job that can write to the registry: on master only, once the tests and both images have passed.
   publish:
     name: publish
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: [test, image]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     permissions:
       contents: read
       packages: write
@@ -103,3 +103,19 @@ jobs:
               docker push "ghcr.io/maflabs38/$name:$tag"
             done
           done
+
+  # The version just published is also a release of the forge, on the commit it was built from: who released what, and when.
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: publish
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: v0.1.${{ github.run_number }}
+          REPOSITORY: ${{ github.repository }}
+          COMMIT: ${{ github.sha }}
+        run: gh release create "$VERSION" --repo "$REPOSITORY" --target "$COMMIT" --title "$VERSION" --generate-notes
