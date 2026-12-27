@@ -1,4 +1,4 @@
-FROM alpine:3.18
+FROM alpine:3.24
 
 # Installation des dépendances
 RUN apk add --no-cache \
@@ -11,11 +11,11 @@ RUN apk add --no-cache \
     && rm -rf /var/cache/apk/*
 
 # Installer InfluxDB CLI pour les backups
-RUN wget https://dl.influxdata.com/influxdb/releases/influxdb2-client-2.7.3-linux-amd64.tar.gz && \
-    tar xvzf influxdb2-client-2.7.3-linux-amd64.tar.gz && \
+RUN wget https://dl.influxdata.com/influxdb/releases/influxdb2-client-2.7.5-linux-amd64.tar.gz && \
+    tar xvzf influxdb2-client-2.7.5-linux-amd64.tar.gz && \
     mv influx /usr/local/bin/ && \
     chmod +x /usr/local/bin/influx && \
-    rm influxdb2-client-2.7.3-linux-amd64.tar.gz
+    rm influxdb2-client-2.7.5-linux-amd64.tar.gz
 
 # Configurer le timezone
 ENV TZ=Europe/Paris

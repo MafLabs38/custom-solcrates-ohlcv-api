@@ -1,4 +1,4 @@
-FROM node:20-alpine
+FROM node:24-alpine
 
 # Installation des dépendances système nécessaires pour better-sqlite3
 RUN apk add --no-cache \
@@ -17,7 +17,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Installation des dépendances
-RUN npm install
+RUN npm ci
 
 # Copie du reste des fichiers
 COPY . .

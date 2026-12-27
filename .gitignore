@@ -31,3 +31,6 @@ data/database.db
 data/*.db
 data/*.db.backup-*
 data/logos/
+
+# Logs
+logs/
