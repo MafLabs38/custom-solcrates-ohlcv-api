@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@influxdata/influxdb-client": "^1.35.0",
-    "@solana/web3.js": "^1.99.0",
+    "@solana/web3.js": "^3.2.1",
     "axios": "^1.23.0",
     "better-sqlite3": "^13.2.0",
     "cors": "^2.8.6",
